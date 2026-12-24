@@ -26,6 +26,7 @@ A JSON or text project document, or an interview / evidence-index JSON file.
 | --- | --- |
 | `PROJECT-KIND-001` | unknown schema, field, kind, action, or forbid |
 | `PROJECT-CONFLICT-001` | evidence sources disagree and interview did not resolve |
+| `PROJECT-UNCONFIRMED-001` | `name`, `version`, `purpose` or `owners` is a placeholder listed in `unconfirmed` |
 | `PROJECT-EVIDENCE-001` | missing index, unsafe path, or invalid digest |
 | `PROJECT-PURPOSE-001` | missing one-sentence purpose |
 | `PROJECT-ADOPT-001` | adopt is not a mapping, or adopt is used to infer home |
