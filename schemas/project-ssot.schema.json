@@ -89,6 +89,19 @@
         "$ref": "#/$defs/conflict"
       }
     },
+    "unconfirmed": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "name",
+          "version",
+          "purpose",
+          "owners"
+        ]
+      }
+    },
     "questions": {
       "type": "array",
       "items": {

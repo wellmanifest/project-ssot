@@ -126,6 +126,7 @@ AUTHORITY_KINDS = {
     "schema",
 }
 PACKAGING_KINDS = {"none", "pip", "npm", "other"}
+UNCONFIRMED_FIELDS = ("name", "version", "purpose", "owners")
 IDENTITY_FIELDS = (
     "id",
     "name",
@@ -965,6 +966,7 @@ def classify(
     sources = list((evidence or {}).get("sources") or [])
     questions: list[str] = []
     conflicts: list[dict[str, Any]] = []
+    unconfirmed: list[str] = []
 
     claims_by_field: dict[str, list[dict[str, Any]]] = {field: [] for field in IDENTITY_FIELDS}
     for source in sources:
@@ -996,10 +998,12 @@ def classify(
     owners = _merge_owners(answers, sources)
     if not owners:
         owners = [{"kind": "repository", "id": f"github:unspecified/{subject}"}]
+        unconfirmed.append("owners")
         questions.append("Who owns this project's semantics? Name a repository or org id.")
 
     purpose = picked["purpose"]
     if not purpose:
+        unconfirmed.append("purpose")
         questions.append("What is the one-sentence purpose? README is not authority until classified.")
 
     readme_sources = [item for item in sources if item.get("kind") == "readme"]
@@ -1097,9 +1101,16 @@ def classify(
 
     unresolved = [item for item in conflicts if not item.get("resolvedBy")]
     name = picked["name"] or subject
+    if not picked["name"]:
+        unconfirmed.append("name")
+        questions.append("name is not confirmed by the interview or evidence; the subject id is a placeholder.")
     version = picked["version"] or "0.1.0"
-    if not _is_semver(version):
+    if not picked["version"]:
+        unconfirmed.append("version")
+        questions.append("version is not confirmed by the interview or evidence; 0.1.0 is a placeholder.")
+    elif not _is_semver(version):
         version = "0.1.0"
+        unconfirmed.append("version")
         questions.append("version from evidence is not SemVer; declare it in the interview.")
 
     capability = _capability_from_answers(answers or {})
@@ -1150,6 +1161,8 @@ def classify(
         document["receipt"] = receipt
     if conflicts:
         document["conflicts"] = conflicts
+    if unconfirmed:
+        document["unconfirmed"] = [item for item in UNCONFIRMED_FIELDS if item in unconfirmed]
     if unresolved:
         # Placeholder identity is not a resolution; validate will fail closed.
         document.setdefault("questions", questions)
@@ -1315,6 +1328,27 @@ def capability_findings(value: Any, schema_id: str | None = None) -> list[Findin
     return findings
 
 
+def unconfirmed_findings(value: Any) -> list[Finding]:
+    """A placeholder keeps its own finding, so it never reads as a confirmed fact."""
+    if value is None:
+        return []
+    if (
+        not isinstance(value, list)
+        or not value
+        or any(item not in UNCONFIRMED_FIELDS for item in value)
+        or len(set(value)) != len(value)
+    ):
+        return [Finding("PROJECT-KIND-001", "unconfirmed must list unique known fields", "$.unconfirmed")]
+    return [
+        Finding(
+            "PROJECT-UNCONFIRMED-001",
+            f"{item} is a placeholder; confirm it in the interview or a listed evidence source",
+            f"$.{item}",
+        )
+        for item in value
+    ]
+
+
 def validate_decision(document: Mapping[str, Any]) -> list[Finding]:
     findings: list[Finding] = []
     schema_id = document.get("schema")
@@ -1338,6 +1372,7 @@ def validate_decision(document: Mapping[str, Any]) -> list[Finding]:
         "packaging",
         "receipt",
         "conflicts",
+        "unconfirmed",
         "questions",
         "capability",
     }
@@ -1490,6 +1525,8 @@ def validate_decision(document: Mapping[str, Any]) -> list[Finding]:
                 )
             )
 
+    findings.extend(unconfirmed_findings(document.get("unconfirmed")))
+
     if document.get("packaging"):
         packaging = document["packaging"]
         if not isinstance(packaging, dict) or packaging.get("kind") not in PACKAGING_KINDS:
@@ -1633,6 +1670,9 @@ def render_dsl(document: Mapping[str, Any]) -> str:
         lines.append(f"CONFLICT {item['field']}{resolved}")
         for value in item.get("values") or []:
             lines.append(f"  VALUE {value['source']} {_quote(value['value'])}")
+    if document.get("unconfirmed"):
+        lines.append("")
+        lines.extend(f"UNCONFIRMED {item}" for item in document["unconfirmed"])
     if document.get("questions"):
         lines.append("")
         lines.append("QUESTIONS")
@@ -1763,6 +1803,10 @@ def parse_dsl(text: str) -> dict[str, Any]:
                 if extra.startswith("resolvedBy="):
                     current["resolvedBy"] = extra.split("=", 1)[1]
                 document["conflicts"].append(current)
+            elif head == "UNCONFIRMED":
+                document.setdefault("unconfirmed", []).append(rest)
+                section = "root"
+                current = None
             elif head == "QUESTIONS":
                 section = "questions"
                 current = document

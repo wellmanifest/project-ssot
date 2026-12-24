@@ -54,6 +54,37 @@ class ClassifyTests(unittest.TestCase):
         self.assertIn("PROJECT-CONFLICT-001", codes)
         self.assertTrue(document["questions"])
 
+    def test_unconfirmed_brief_fields_stay_explicit(self) -> None:
+        for field in ("name", "version", "purpose", "owners"):
+            with self.subTest(field=field):
+                answers = _load("widget.interview.json")
+                evidence = _load("widget.evidence.json")
+                answers.pop(field)
+                for source in evidence["sources"]:
+                    source["facts"].pop(field, None)
+                document = pack.classify(answers, evidence)
+                self.assertEqual(document["unconfirmed"], [field])
+                findings = pack.validate_decision(document)
+                self.assertEqual(
+                    [(item.code, item.path) for item in findings],
+                    [("PROJECT-UNCONFIRMED-001", f"$.{field}")],
+                )
+                projected = pack.parse_dsl(pack.render_dsl(document))
+                self.assertEqual(projected["unconfirmed"], [field])
+
+    def test_confirmed_brief_has_no_unconfirmed_fields(self) -> None:
+        document = pack.classify(_load("widget.interview.json"), _load("widget.evidence.json"))
+        self.assertNotIn("unconfirmed", document)
+        self.assertEqual(pack.validate_decision(document), [])
+
+    def test_unconfirmed_rejects_unknown_or_repeated_fields(self) -> None:
+        for value in ([], ["home"], ["name", "name"], "name"):
+            document = _load("widget.project.json")
+            document["unconfirmed"] = value
+            self.assertEqual(
+                [item.code for item in pack.validate_decision(document)], ["PROJECT-KIND-001"]
+            )
+
     def test_interview_resolves_readme_vs_schema_purpose(self) -> None:
         document = pack.classify(_load("ssot-pack.interview.json"), _load("ssot-pack.evidence.json"))
         self.assertEqual(

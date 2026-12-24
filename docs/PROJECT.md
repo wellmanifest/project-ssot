@@ -34,6 +34,7 @@ EVIDENCE <id>
   KIND dsl-manifest|intent|readme|analyzer-map|...
 RELATION <id>
   KIND facade|generated_mirror|allowed_divergence
+UNCONFIRMED name|version|purpose|owners
 ```
 
 ## Inputs
@@ -50,6 +51,7 @@ A propose-only `wellmanifest.project-ssot/v1` document and optional
 ## Errors
 
 See `docs/ERROR/` for `PROJECT-KIND-001`, `PROJECT-CONFLICT-001`,
+`PROJECT-UNCONFIRMED-001`,
 `PROJECT-EVIDENCE-001`, `PROJECT-PURPOSE-001`, `PROJECT-ADOPT-001`,
 `PROJECT-README-001`, `PROJECT-NOISE-001`, and `PROJECT-SHAPE-001`.
 HOMEing a runtime service in wellmanifest is

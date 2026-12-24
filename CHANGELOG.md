@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file.
 
 ## [0.2.0-dev]
 
+- `classify` lists placeholder `name`, `version`, `purpose` and `owners` in the
+  new optional `unconfirmed` field, and `validate` rejects each one with
+  `PROJECT-UNCONFIRMED-001`. Before, an incomplete brief passed validation with
+  an invented version or owner.
 - Add the `capability` block (`wellmanifest.project-ssot/v2`): `verbs`,
   `keywords`, `inputs`, `outputs`, `entrypoints`, `install`, `maturity`,
   `siblings`, `useWhen`, `doNotUseWhen`, `stacks`, `workstreamHints`.

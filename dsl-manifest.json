@@ -39,7 +39,7 @@
     {
       "path": "docs/CLASSIFY.md",
       "role": "documentation",
-      "digest": "sha256:3fbefa5fdab0ec1cdbde377eab5e48e2f5e6a4e8a46772471ea7371799764012"
+      "digest": "sha256:b94cbccf44d73b47283dbc5628eaf98468e4a0aa5821f4e22a5d52ac52d7f2be"
     },
     {
       "path": "docs/CRITICAL/PROJECT-HOME-001.md",
@@ -107,6 +107,11 @@
       "digest": "sha256:c362c08642a7f15e839c5849166433a8c7e55cfafee9bfcbe44b4c7b4c745e64"
     },
     {
+      "path": "docs/ERROR/PROJECT-UNCONFIRMED-001.md",
+      "role": "documentation",
+      "digest": "sha256:9b3d56d6722af75b21c0fc195a675f0fe9259b04fe2078b16d7b2334ac546eed"
+    },
+    {
       "path": "docs/INTERVIEW.md",
       "role": "documentation",
       "digest": "sha256:4f6ac025de911472b828876e0ff3af96bf5af849bdd5e94f185f8924aba3d3e3"
@@ -114,7 +119,7 @@
     {
       "path": "docs/PROJECT.md",
       "role": "documentation",
-      "digest": "sha256:40b29ab412c24420da5ddc7abc011f19da4c940d1f0fcd3b4da1f663aacb4a38"
+      "digest": "sha256:4c022c35ecd2a1c7943c1653a378197978fd6dbdcc0cb371078ae3a17da7c382"
     },
     {
       "path": "docs/SUGGEST.md",
@@ -124,7 +129,7 @@
     {
       "path": "docs/VALIDATE.md",
       "role": "documentation",
-      "digest": "sha256:a8ba41d347e7d19342ca537dfcfd71b9d8242ed6337e2c3a519a8e84a802f7ce"
+      "digest": "sha256:95b2aadb65055f2f13dff5652c6d8cccbf0685d26ac4f84fac2230e1c06f0e3e"
     },
     {
       "path": "docs/WARN/PROJECT-HOME-002.md",
@@ -169,12 +174,12 @@
     {
       "path": "schemas/project-ssot.schema.json",
       "role": "normative-source",
-      "digest": "sha256:df3c87532dd06eba9d189efbff55829410b446aabb5501196b2472cdf3aad5ec"
+      "digest": "sha256:b29839363dca3321147ae624183a304da93b22222b2bcc6cf09a2164b33d1c51"
     },
     {
       "path": "src/project_ssot.py",
       "role": "parser-contract",
-      "digest": "sha256:d7180faa0bf91f748aa7846c7568c3a455fdc25d3fd4152c025be5c42702b3bd"
+      "digest": "sha256:c334afd88f7aee28e4ee9d7af80fa02260cf9a0b795bf936994c3c19f56a80f8"
     }
   ],
   "namespaces": [
@@ -232,6 +237,7 @@
     "errorCodes": [
       "PROJECT-KIND-001",
       "PROJECT-CONFLICT-001",
+      "PROJECT-UNCONFIRMED-001",
       "PROJECT-EVIDENCE-001",
       "PROJECT-PURPOSE-001",
       "PROJECT-ADOPT-001",

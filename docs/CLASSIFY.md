@@ -30,6 +30,7 @@ One project document. Identity fields:
 | `placement.adopt` lists wellmanifest packs | Mappings only; home is unchanged |
 | README vs schema purpose differ, interview resolves | Keep interview purpose; record `allowed_divergence` |
 | Same conflict, no interview | `PROJECT-CONFLICT-001` |
+| No source states `name`, `version`, `purpose` or `owners` | Placeholder, listed in `unconfirmed`; `PROJECT-UNCONFIRMED-001` |
 | Analyzer listed | `role=evidence`; never identity |
 | `shape=runtime_service` and `home=wellmanifest` | `PROJECT-HOME-001` (same rule as governance_check) |
 
